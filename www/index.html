@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Image PDF Studio</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  input, select { user-select: text; -webkit-user-select: text; }
+  html, body { margin: 0; height: 100%; background: #FFFFFF; color: #111827; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; touch-action: manipulation; }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .top { position: fixed; top: 0; left: 0; right: 0; height: 60px; background: #FFFFFF; border-bottom: 1px solid #E5E7EB; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; z-index: 10; }
+  .brand h1 { margin: 0; font-size: 17px; font-weight: 600; }
+  .brand p { margin: 0; font-size: 11px; color: #6B7280; }
+  .pro { display: flex; align-items: center; gap: 5px; background: #FFC107; color: #4A3200; border: 0; border-radius: 18px; padding: 7px 11px; font-size: 12px; font-weight: 600; }
+  .pro.active { background: #DCFCE7; color: #166534; }
+  main { padding: 72px 14px 130px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .sec { margin: 16px 0 8px; font-size: 14px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .card { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 14px; padding: 12px; text-align: left; font-size: 13px; color: #111827; }
+  .card b { display: block; margin-top: 8px; font-size: 13px; font-weight: 600; }
+  .card small { color: #6B7280; font-size: 11px; }
+  .ico { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+  .blue { background: #DBEAFE; color: #1D4ED8; }
+  .violet { background: #EDE9FE; color: #6D28D9; }
+  .green { background: #DCFCE7; color: #166534; }
+  .red { background: #FEE2E2; color: #B91C1C; }
+  .orange { background: #FFEDD5; color: #C2410C; }
+  .gold { background: #FFF4CC; color: #8A5A00; }
+  .promo { margin-top: 14px; width: 100%; background: #FFF8E1; border: 1px solid #FFE082; border-radius: 14px; padding: 12px; display: flex; gap: 10px; align-items: center; text-align: left; color: #6B4A00; font-size: 12px; line-height: 1.4; }
+  .back { display: flex; align-items: center; gap: 6px; background: none; border: 0; padding: 6px 0; font-size: 14px; color: #1D4ED8; }
+  h2 { margin: 8px 0 12px; font-size: 18px; }
+  .drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1.5px dashed #9CA3AF; border-radius: 14px; padding: 22px 10px; color: #4B5563; font-size: 13px; text-align: center; }
+  .note { margin: 8px 0; font-size: 12px; color: #6B7280; word-break: break-word; }
+  .opt { margin-top: 12px; border: 1px solid #E5E7EB; border-radius: 12px; padding: 12px; font-size: 13px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 4px 0; }
+  input[type=range] { width: 100%; margin: 8px 0; }
+  input[type=number], select { width: 100%; padding: 9px; font-size: 14px; border: 1px solid #D1D5DB; border-radius: 8px; background: #FFFFFF; color: #111827; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .btn { display: block; width: 100%; margin-top: 14px; background: #1D4ED8; color: #FFFFFF; border: 0; border-radius: 12px; padding: 13px; font-size: 15px; font-weight: 600; text-align: center; }
+  .btn.ghost { background: #F3F4F6; color: #111827; }
+  .result { margin-top: 14px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 12px; padding: 12px; font-size: 13px; color: #14532D; line-height: 1.5; }
+  .lockrow { color: #8A5A00; }
+  .hist { border-bottom: 1px solid #E5E7EB; padding: 10px 0; font-size: 13px; }
+  .hist small { display: block; color: #6B7280; font-size: 11px; }
+  .text { font-size: 13px; line-height: 1.6; color: #374151; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; height: 56px; background: #FFFFFF; border-top: 1px solid #E5E7EB; display: flex; z-index: 10; }
+  nav button { flex: 1; background: none; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: #6B7280; }
+  nav button.on { color: #1D4ED8; }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+  .overlay.show { display: flex; }
+  .modal { background: #FFFFFF; border-radius: 18px; padding: 20px; width: 100%; max-width: 340px; text-align: center; }
+  .modal h3 { margin: 6px 0; font-size: 17px; }
+  .modal p { margin: 0 0 12px; font-size: 13px; color: #4B5563; line-height: 1.5; }
+  .bar { height: 10px; background: #E5E7EB; border-radius: 6px; overflow: hidden; }
+  .bar div { height: 10px; width: 0; background: #FFC107; border-radius: 6px; transition: width 0.3s; }
+  .gbtn { background: #FFC107; color: #4A3200; }
+  #toast { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); background: #111827; color: #FFFFFF; padding: 9px 14px; border-radius: 18px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 60; max-width: 90%; text-align: center; }
+  #toast.show { opacity: 1; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 7l4 4 5-7 5 7 4-4-2 12H5L3 7z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V11z"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></symbol>
+  <symbol id="i-compress" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4l-4 4 4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+  <symbol id="i-resize" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+  <symbol id="i-merge" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="brand"><h1>Image PDF Studio</h1><p>Offline and private</p></div>
+  <button id="proBtn" class="pro"><svg class="i"><use href="#i-crown"/></svg>Unlock Pro (Free)</button>
+  <div id="proBadge" class="pro active" hidden>Pro Active</div>
+</header>
+
+<main>
+  <section id="view-home" class="view active">
+    <p class="sec">Image tools</p>
+    <div class="grid">
+      <button class="card" data-tool="compress"><div class="ico blue"><svg class="i"><use href="#i-compress"/></svg></div><b>Compress</b><small>MB to KB</small></button>
+      <button class="card" data-tool="convert"><div class="ico violet"><svg class="i"><use href="#i-swap"/></svg></div><b>Convert</b><small>JPG, PNG, WebP</small></button>
+      <button class="card" data-tool="resize"><div class="ico green"><svg class="i"><use href="#i-resize"/></svg></div><b>Resize</b><small>Change dimensions</small></button>
+      <button class="card" data-tool="img2pdf"><div class="ico red"><svg class="i"><use href="#i-pdf"/></svg></div><b>Images to PDF</b><small>Merge photos</small></button>
+    </div>
+    <p class="sec">PDF tools</p>
+    <div class="grid">
+      <button class="card" data-tool="pdfmerge"><div class="ico orange"><svg class="i"><use href="#i-merge"/></svg></div><b>Merge PDF</b><small>Combine files</small></button>
+      <button class="card" data-tool="pdfcompress"><div class="ico orange"><svg class="i"><use href="#i-compress"/></svg></div><b>Optimize PDF</b><small>Basic size reduction</small></button>
+    </div>
+    <button class="promo" id="promoBtn">
+      <div class="ico gold"><svg class="i"><use href="#i-crown"/></svg></div>
+      <div><b>Pro features</b><br>Batch 10+ files, Ultra-HD lossless, high-speed PDF merge. Free for a few hours after watching short ads.</div>
+    </button>
+  </section>
+
+  <section id="view-tool" class="view">
+    <button class="back" id="backBtn"><svg class="i"><use href="#i-back"/></svg>Back</button>
+    <h2 id="toolTitle">Tool</h2>
+    <label class="drop" for="fileInput"><svg class="i"><use href="#i-image"/></svg><span id="dropText">Select files</span></label>
+    <input id="fileInput" type="file" multiple hidden>
+    <div id="fileInfo" class="note"></div>
+
+    <div id="opt-quality" class="opt" hidden>
+      <div class="row"><span>Quality</span><b id="qualityVal">70%</b></div>
+      <input type="range" id="quality" min="10" max="100" value="70">
+      <label class="row lockrow"><span><svg class="i" style="width:15px;height:15px;vertical-align:-3px"><use href="#i-crown"/></svg> Ultra-HD lossless (Pro)</span><input type="checkbox" id="ultra"></label>
+    </div>
+
+    <div id="opt-format" class="opt" hidden>
+      <div class="row"><span>Output format</span></div>
+      <select id="format">
+        <option value="image/jpeg">JPG</option>
+        <option value="image/png">PNG</option>
+        <option value="image/webp">WebP</option>
+      </select>
+    </div>
+
+    <div id="opt-resize" class="opt" hidden>
+      <div class="row"><span>New size (pixels)</span></div>
+      <div class="two">
+        <input type="number" id="width" placeholder="Width" inputmode="numeric">
+        <input type="number" id="height" placeholder="Height" inputmode="numeric">
+      </div>
+      <div class="note">Leave one box empty to keep the original ratio.</div>
+    </div>
+
+    <button id="runBtn" class="btn">Start</button>
+    <div id="result" class="result" hidden>
+      <div id="resultText"></div>
+      <button id="saveBtn" class="btn">Save or share file</button>
+    </div>
+  </section>
+
+  <section id="view-history" class="view">
+    <h2>History</h2>
+    <div id="historyList"></div>
+    <button id="clearHistory" class="btn ghost">Clear history</button>
+  </section>
+
+  <section id="view-settings" class="view">
+    <h2>Settings</h2>
+    <div class="opt"><div class="row"><span>Pro status</span><b id="settingsPro">Not active</b></div></div>
+    <p class="sec">Privacy</p>
+    <p class="text">All photos and PDFs are processed on your phone. Nothing is uploaded to any server. The app shows ads from Google AdMob, which may collect ad-related data under Google's own privacy policy.</p>
+    <p class="text" style="color:#6B7280">Version 1.0.0</p>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-view="home"><svg class="i"><use href="#i-home"/></svg>Home</button>
+  <button data-view="history"><svg class="i"><use href="#i-history"/></svg>History</button>
+  <button data-view="settings"><svg class="i"><use href="#i-settings"/></svg>Settings</button>
+</nav>
+
+<div id="proModal" class="overlay">
+  <div class="modal">
+    <svg class="i" style="width:34px;height:34px;color:#B7791F"><use href="#i-crown"/></svg>
+    <h3>Unlock Pro</h3>
+    <p>Watch <span id="reqAds">3</span> short video ads to unlock all Pro features for <span id="proHours">3</span> hours.</p>
+    <div class="row"><span style="font-size:12px;color:#6B7280">Ads watched: <b id="adCount">0 / 3</b></span></div>
+    <div class="bar"><div id="adBar"></div></div>
+    <button id="watchBtn" class="btn gbtn">Watch Ad (1/3)</button>
+    <button id="closeProModal" class="btn ghost">Not now</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="libs/browser-image-compression.js"></script>
+<script src="libs/pdf-lib.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
