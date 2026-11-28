@@ -1,0 +1,13 @@
+{
+  "name": "image-pdf-studio",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "6.1.2",
+    "@capacitor/cli": "6.1.2",
+    "@capacitor/core": "6.1.2",
+    "@capacitor-community/admob": "^6.0.0",
+    "browser-image-compression": "^2.0.2",
+    "pdf-lib": "^1.17.1"
+  }
+}
